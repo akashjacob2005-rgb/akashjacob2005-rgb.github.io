@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Akash J · Portfolio</title>
-<meta name="claude:search" content="The portfolio website of an AI and machine learning engineering student. Its hero has a typewriter headline cycling through words and a physics lanyard ID badge hanging from the top of the screen. Visitors can drag, swing and flip the badge to see its back. Below are projects, research, internship experience, extracurricular achievements, a hover-to-highlight photo gallery, skills, education and contact links, in a clean light layout with a lime-green accent. Similar to an interactive conference badge or name tag hero.">
+<meta name="claude:search" content="The portfolio website of an AI and machine learning engineering student. Its hero has a typewriter headline cycling through words and a physics lanyard ID badge hanging from the top of the screen. Visitors can drag, swing and flip the badge to see its back. Below are projects, research, internship experience, extracurricular achievements, a scroll-driven timeline with a rolling year, a hover-to-highlight photo gallery, skills, education and contact links, in a clean light layout with a lime-green accent. A pull cord switches between light and dark, projects are folders that open, and a crowd of hand-drawn people walks through the footer. Similar to an interactive conference badge or name tag hero.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.mode=t}catch(e){}</script>
 <style>
 /* VOICE: confident, friendly, a little playful — a product person's front door
    IDEA: the conference name badge on a lanyard: you're meeting them in person
@@ -85,6 +86,18 @@ h1{font-size:clamp(40px,6.2vw,76px);line-height:1.04;letter-spacing:-.035em;font
     <div class="avail" aria-live="polite"><i></i><span id="avail">Open to internships</span></div>
   </div>
   <canvas id="rope"></canvas>
+  <style>
+  .top{padding-right:max(calc(5vw + 34px),58px)}
+  @media(max-width:700px){.top{justify-content:flex-start;gap:14px}}
+  :root[data-mode=light]{color-scheme:light!important}:root[data-mode=dark]{color-scheme:dark!important}
+  .cord{position:absolute;top:0;right:max(calc(2.5vw - 14px),6px);width:44px;height:150px;padding:0;border:0;background:none;z-index:5;cursor:grab;touch-action:none;color:var(--ink)}
+  .cord:active{cursor:grabbing}.cord svg{position:absolute;inset:0;width:44px;height:150px;overflow:visible;pointer-events:none}
+  .cord:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+  .cord .tip{position:absolute;right:46px;top:98px;font:500 13px "Inter Tight",sans-serif;white-space:nowrap;background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:999px;opacity:0;translate:6px 0;transition:opacity .25s,translate .25s;pointer-events:none}
+  @media(hover:hover){.cord:hover .tip{opacity:1;translate:0 0}}
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  </style>
+  <button class="cord" id="cord" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 44 150"><path id="cordP" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/><g id="cordK"><rect x="-6" y="0" width="12" height="24" rx="6" fill="var(--acc)"/><rect x="-3.5" y="-5" width="7" height="7" rx="2" fill="#b9bfb5"/></g></svg><span class="tip">Pull me</span></button>
   <div class="copy">
     <h1>I build AI that <br>turns messy data <br>into something <br>people <span class="tw" id="tw"></span><span class="caret"></span></h1>
     <p class="lede">Computer Science (Data Science) student in Bengaluru, building ML pipelines, agentic AI and secure backends, from OCR on medical forms to multi-agent legal analysis.</p>
@@ -108,23 +121,43 @@ h1{font-size:clamp(40px,6.2vw,76px);line-height:1.04;letter-spacing:-.035em;font
 </section>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
-.proj small{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
-.met{display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline;gap:8px;margin:14px 0 2px}.met b{font-size:28px;letter-spacing:-.02em;color:var(--acc);white-space:nowrap}.met span{font-size:14px;color:var(--mute)}
-.proj{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:translate .3s,border-color .3s,box-shadow .3s}
-.proj:hover{translate:0 -4px;border-color:var(--acc);box-shadow:0 24px 50px -30px rgb(0 0 0/.35)}
-.art{height:clamp(150px,18vw,210px);display:grid;place-items:center}
-.art svg{height:72%;width:auto;max-width:80%}
-.proj div.t{padding:18px 20px 22px}
-.proj h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
-.proj p{margin:0;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 28px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .tags span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.fold{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fold:focus-visible{outline:3px solid var(--acc);outline-offset:8px;border-radius:18px}
+.fbox{position:relative;display:block;height:270px;perspective:1100px}
+.fbk{position:absolute;inset:44px 0 0;border-radius:4px 18px 18px 18px;background:color-mix(in srgb,var(--f) 78%,#000)}
+.fbk::before{content:"";position:absolute;left:0;top:-20px;width:42%;height:30px;border-radius:14px 18px 0 0;background:inherit}
+.pg{position:absolute;left:7%;right:7%;top:58px;height:180px;border-radius:10px;background:#fbfcf9;color:#141614;border:1px solid rgb(0 0 0/.12);padding:14px 16px;transition:transform .5s cubic-bezier(.2,1.3,.4,1);overflow:hidden}
+.pg b{display:block;font-size:24px;line-height:1.1;letter-spacing:-.02em;color:#4d7d12}.pg i{font-style:normal;font-size:13px;color:#5f645e;display:block;margin-top:2px}
+.pg svg{height:100px;display:block;margin:-6px auto 0}
+.p1{background:var(--pc);transform:rotate(-2deg)}.p2{transform:translateY(12px) rotate(1.5deg)}
+.ffr{position:absolute;inset:auto 0 0;height:172px;border-radius:14px 14px 18px 18px;background:var(--f);color:var(--fi);padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,1.1,.4,1);box-shadow:inset 0 1px 0 rgb(255 255 255/.3),0 -8px 18px -12px rgb(0 0 0/.35)}
+.ffr strong{font-size:26px;line-height:1.08;letter-spacing:-.02em;padding-right:48px}
+.ffr small{font-size:13px;margin-bottom:auto;font-weight:500}
+.ffr em{position:absolute;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;background:var(--fi);color:var(--f);transition:rotate .4s}
+.fold:hover .ffr,.fold:focus-visible .ffr,.fold.peek .ffr{transform:rotateX(-24deg)}
+.fold:hover .p1,.fold:focus-visible .p1,.fold.peek .p1{transform:translateY(-54px) rotate(-6deg)}
+.fold:hover .p2,.fold:focus-visible .p2,.fold.peek .p2{transform:translateY(-26px) rotate(3deg)}
+.fold:hover em{rotate:90deg}
+.fline{display:block;margin-top:16px;color:var(--mute);font-size:15px}.fline u{display:block;color:var(--ink);font-weight:600;text-underline-offset:4px;margin-top:6px}
+dialog.sheet{border:1px solid var(--line);border-radius:22px;padding:0;background:var(--card);color:var(--ink);width:min(720px,calc(100vw - 28px));max-height:min(86vh,860px);overflow:auto;box-shadow:0 50px 100px -30px rgb(0 0 0/.6)}
+dialog.sheet::backdrop{background:rgb(10 12 10/.66);backdrop-filter:blur(4px)}
+dialog.sheet[open]{animation:rise .45s cubic-bezier(.2,1.1,.4,1)}@keyframes rise{from{opacity:0;transform:translateY(50px) scale(.96)}}
+.sheet .art{height:170px;display:grid;place-items:center}.sheet .art svg{height:76%}
+.sheet .in{padding:24px clamp(18px,4vw,32px) 28px}.sheet small{font-size:14px;color:var(--mute)}
+.sheet h3{font-size:clamp(28px,4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 0}
+.met{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:14px 0}.met b{font-size:28px;letter-spacing:-.02em;color:var(--acc);white-space:nowrap}.met span{font-size:15px;color:var(--mute)}
+.sheet ul{padding-left:20px;margin:0}.sheet li{margin-bottom:9px}
+.sheet .cta{margin-top:24px}.sheet button{font:600 15px "Inter Tight",sans-serif;color:inherit;cursor:pointer}
 </style>
 <section class="band" id="work"><div class="wrap">
   <h2>Projects and Research</h2>
+  <p class="note" style="margin:-14px 0 34px;font-size:15px">Open a folder to see what is inside.</p>
   <div class="grid" id="projects"></div>
 </div></section>
+<dialog class="sheet" id="sheet" aria-labelledby="shT"></dialog>
 
 <style>
 .about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
@@ -147,27 +180,111 @@ h1{font-size:clamp(40px,6.2vw,76px);line-height:1.04;letter-spacing:-.035em;font
 </style>
 <section class="band" id="experience"><div class="wrap">
   <h2>Experience</h2>
-  <article class="xp">
-    <div class="when"><b>Aug – Sep 2025</b>Bengaluru, India</div>
-    <div>
-      <h3>Development Intern (Healthcare)</h3>
-      <p class="co">Boston Technology Corporation</p>
-      <div class="big"><b>Manual → Automated</b><span>data extraction from U.S. medical forms, in a working prototype</span></div>
-      <ul>
-        <li>Fine-tuned transformer models through Hugging Face to automate data extraction from U.S. medical forms, reducing manual entry and processing time in the prototype.</li>
-        <li>Designed OCR pipelines with Tesseract, DocTR and PaddleOCR for text and checkbox detection.</li>
-        <li>Labelled entities in Label Studio and trained models to identify key-value pairs.</li>
-      </ul>
-      <div class="tags"><span>Hugging Face</span><span>Transformers</span><span>Tesseract</span><span>DocTR</span><span>PaddleOCR</span><span>Label Studio</span></div>
+  <style>
+.xp{display:block;padding:0;overflow:hidden}.xp:hover{translate:none;border-color:var(--line);box-shadow:none}
+.scene{position:relative;--c:50%;--h:640px;min-height:var(--h);overflow:hidden;--wall:light-dark(#e3e8da,#1d221f);--floor:light-dark(#cbd2bf,#141815);background:linear-gradient(var(--wall) 0 calc(var(--h) - 92px),color-mix(in srgb,var(--ink) 22%,var(--wall)) calc(var(--h) - 92px) calc(var(--h) - 84px),var(--floor) calc(var(--h) - 84px))}
+.stage{position:absolute;inset:0 0 auto;height:var(--h);transform-origin:calc(var(--c) - 18px) 52%;transition:transform .85s cubic-bezier(.6,0,.3,1)}
+.scene.in .stage{transform:scale(2.9)}
+.scene::after{content:"";position:absolute;inset:0;background:var(--card);opacity:0;pointer-events:none;transition:opacity .4s}.scene.in::after{opacity:.55;transition-delay:.35s}
+.lamp{position:absolute;left:var(--c);top:0;width:460px;height:430px;margin-left:-248px;background:radial-gradient(closest-side,light-dark(rgb(255 250 225/.95),rgb(255 226 150/.13)),transparent);pointer-events:none}
+.plant{position:absolute;left:calc(var(--c) - 330px);bottom:62px;width:118px}
+.spill{position:absolute;left:var(--c);bottom:0;width:440px;height:88px;margin-left:-240px;background:linear-gradient(#ffe9b0,rgb(255 233 176/.55));clip-path:polygon(25% 0,79% 0,100% 100%,0 100%);opacity:0;transition:opacity .9s .15s}
+.door{position:absolute;left:var(--c);bottom:84px;width:248px;height:444px;margin-left:-142px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;perspective:1300px}
+.door:focus-visible{outline:3px solid var(--acc);outline-offset:16px;border-radius:6px}
+.jamb{position:absolute;inset:-13px -13px 0;background:light-dark(#f8faf4,#343b36);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
+.room{position:absolute;inset:0;overflow:hidden;background:#1b2540}
+.room img{position:absolute;left:-7%;top:-4%;width:114%;height:108%;object-fit:cover;object-position:46% 100%;filter:brightness(.25);transform:translate(var(--mx,0),var(--my,0)) scale(1.12);transition:filter .9s .15s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.room::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 34px rgb(0 0 0/.6);pointer-events:none}
+.leaf>*{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;transition:transform 1.15s cubic-bezier(.35,.05,.2,1);background:linear-gradient(90deg,#1c3263,#27427f 12%,#24407a 88%,#1a2f5e);box-shadow:inset 0 0 0 2px rgb(255 255 255/.08);color:#fff;text-align:center}
+.leaf .glass{position:absolute;left:30px;right:30px;top:32px;height:142px;border-radius:5px;background:linear-gradient(125deg,#7e97c9 0 18%,#a9bde2 18% 27%,#7e97c9 27% 44%,#93aad6 44% 49%,#6f89be 49%);box-shadow:inset 0 0 0 4px #16294f}
+.leaf .plate{position:absolute;left:30px;right:30px;top:198px;padding:11px 8px 12px;border-radius:5px;background:linear-gradient(135deg,#f3dc93,#c99a3a 55%,#efd587);color:#33240a;font-size:15px;font-weight:700;line-height:1.2;box-shadow:0 2px 5px rgb(0 0 0/.35)}
+.leaf .plate small{display:block;font-size:13px;font-weight:500;margin-top:2px}
+.leaf .bk{position:absolute;inset:26px;border-radius:5px;transform:rotateY(180deg);box-shadow:inset 0 0 0 3px #1a2f5e,inset 0 6px 14px rgb(0 0 0/.3)}
+.leaf .low{position:absolute;left:30px;right:30px;top:290px;bottom:30px;border-radius:5px;box-shadow:inset 0 0 0 3px #1a2f5e,inset 0 6px 14px rgb(0 0 0/.3)}
+.leaf .hdl{position:absolute;right:11px;top:232px;width:10px;height:84px;border-radius:6px;background:linear-gradient(90deg,#fbe9b4,#c0923a);box-shadow:0 3px 6px rgb(0 0 0/.4);transition:translate .2s}
+.rd{position:absolute;left:var(--c);margin-left:134px;bottom:262px;width:50px;height:78px;border-radius:9px;background:#1b1e1c;box-shadow:0 4px 10px rgb(0 0 0/.3);display:grid;justify-items:center;align-content:start;pointer-events:none}
+.rd i{width:10px;height:10px;border-radius:50%;margin-top:11px;background:#ff5a4a;animation:wait 1.6s infinite}@keyframes wait{50%{opacity:.35}}
+.rd svg{width:26px;margin-top:9px}
+.mb{position:absolute;left:var(--c);margin-left:138px;bottom:150px;width:42px;height:62px;border-radius:6px;background:#fff;border:1px solid #c6ccbe;box-shadow:0 5px 10px rgb(0 0 0/.25);pointer-events:none;transition:transform .42s cubic-bezier(.3,1.4,.5,1);transform-origin:50% -30px}
+.mb::before{content:"";position:absolute;left:50%;top:-40px;width:7px;height:41px;margin-left:-3.5px;background:var(--strap);border-radius:3px}
+.mb img{position:absolute;left:6px;top:9px;width:28px;height:32px;object-fit:cover;object-position:50% 35%;border-radius:3px;filter:grayscale(1)}
+.mb::after{content:"";position:absolute;left:6px;right:6px;bottom:7px;height:7px;border-radius:2px;background:var(--strap)}
+.scene:hover .mb{transform:rotate(7deg)}
+.scene.tap .mb{transform:translateY(-96px) scale(.94)}
+.scene.ok .rd i{background:#7be03a;box-shadow:0 0 12px 3px rgb(123 224 58/.75);animation:none}
+.scene.ok .hdl{translate:0 3px}
+.scene.open .leaf{transform:rotateY(-104deg)}.scene.open .room img{filter:none;transform:translate(var(--mx,0),var(--my,0)) scale(1)}.scene.open .spill{opacity:1}
+.scene .cue{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:15px;font-weight:600;pointer-events:none}
+.scene.open .cue{color:#141614}
+.office{width:min(980px,calc(100vw - 28px))!important}
+.off{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+.off>img{display:block;width:100%;height:100%;min-height:560px;object-fit:cover;object-position:46% 60%}
+.off .in{align-self:center}.off .when{margin-bottom:14px}.off .co{color:var(--mute);margin:4px 0 16px}.off .big{margin:0 0 16px}
+.office[open] .in>*{animation:slip .55s cubic-bezier(.2,.9,.3,1) both}.office[open] .in>:nth-child(2){animation-delay:.07s}.office[open] .in>:nth-child(3){animation-delay:.12s}.office[open] .in>:nth-child(4){animation-delay:.18s}.office[open] .in>:nth-child(5){animation-delay:.26s}.office[open] .in>:nth-child(6){animation-delay:.34s}.office[open] .in>:nth-child(7){animation-delay:.42s}
+@keyframes slip{from{opacity:0;transform:translateX(26px)}}
+.office[open]{animation:come .5s cubic-bezier(.2,.9,.3,1)}@keyframes come{from{opacity:0;transform:scale(.8)}}
+@media(max-width:760px){.off{grid-template-columns:1fr}.off>img{min-height:0;height:300px;object-position:50% 38%}.plant{display:none}}
+@media(max-width:860px){.scene{--h:600px}}
+@media(max-width:480px){.scene{--c:44%;--h:560px}.door{width:216px;height:410px;margin-left:-126px}.leaf .plate{left:20px;right:28px}.leaf .glass,.leaf .low{left:22px;right:28px}.rd{margin-left:108px}.mb{margin-left:112px}.spill{width:380px;margin-left:-208px}}
+</style>
+<article class="xp">
+    <div class="scene" id="scene">
+      <div class="stage"><div class="lamp"></div><div class="spill"></div>
+      <svg class="plant" viewBox="0 0 118 210" aria-hidden="true"><g fill="none" stroke="#4d7d12" stroke-width="4" stroke-linecap="round"><path d="M59 150C58 110 50 80 30 52M59 150c0-46 4-80 10-118M59 150c4-34 16-56 34-72"/></g><g fill="#6aa51c"><path d="M30 52C8 50 2 32 4 16c18 4 30 16 26 36zM69 32C54 20 56 6 64-4c12 10 16 24 5 36zM93 78c0-20 12-28 24-30 0 18-8 30-24 30zM48 96C26 98 16 88 12 74c18-2 32 6 36 22zM66 92c4-20 16-24 28-24-2 16-12 26-28 24z"/></g><path d="M28 148h62l-9 58H37z" fill="#c98a5a"/><path d="M24 140h70v14H24z" fill="#b87747"/></svg>
+      <button class="door" id="door" type="button" aria-haspopup="dialog" aria-label="Tap the badge to open the office door and see my internship">
+        <span class="jamb"></span>
+        <span class="room"><img src="photos/btc-office.jpg" alt="" loading="lazy"></span>
+        <span class="leaf"><span class="glass"></span><span class="plate">Boston Technology Corporation<small>Interns, tap in</small></span><span class="low"></span><span class="hdl"></span><span class="bk"></span></span>
+      </button>
+      <div class="rd"><i></i><svg viewBox="0 0 26 26" fill="none" stroke="#9bd64a" stroke-width="2.4" stroke-linecap="round"><path d="M8 9a7 7 0 0 1 0 8M13 6a12 12 0 0 1 0 14M18 3a17 17 0 0 1 0 20"/></svg></div>
+      <div class="mb"><img src="badge-photo.jpg" alt=""></div>
+      <div class="cue" id="cue" aria-live="polite">Click to tap my badge</div></div>
     </div>
   </article>
+<dialog class="sheet office" id="office" aria-labelledby="ofT"><div class="off">
+  <img src="photos/btc-office.jpg" alt="Akash at the Boston Technology Corporation office">
+  <div class="in">
+    <div class="when"><b>Aug – Sep 2025</b>Bengaluru, India</div>
+    <h3 id="ofT">Development Intern (Healthcare)</h3>
+    <p class="co">Boston Technology Corporation</p>
+    <div class="big"><b>Manual → Automated</b><span>data extraction from U.S. medical forms, in a working prototype</span></div>
+    <ul>
+      <li>Fine-tuned transformer models and used the Groq API to automate data extraction from U.S. medical forms, reducing manual entry and processing time in the prototype.</li>
+      <li>Designed OCR pipelines with Tesseract, DocTR and PaddleOCR for text and checkbox detection.</li>
+      <li>Labelled entities in Label Studio and trained models to identify key-value pairs.</li>
+    </ul>
+    <div class="tags"><span>Groq API</span><span>Transformers</span><span>Tesseract</span><span>DocTR</span><span>PaddleOCR</span><span>Label Studio</span></div>
+    <div class="cta"><button class="btn p" type="button" data-x style="color:#0f1a05">Close the door</button></div>
+  </div>
+</div></dialog>
+</div></section>
+
+<style>
+.jr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,6vw,90px)}
+.yr{position:sticky;top:16vh;align-self:start}
+.yr h2{margin:0 0 10px}.odo{display:flex;align-items:flex-start;height:1em;font-size:clamp(96px,15vw,196px);line-height:1;font-weight:700;letter-spacing:-.04em;overflow:hidden;color:var(--acc);font-variant-numeric:tabular-nums}
+.odo span{display:block;transition:transform .8s cubic-bezier(.2,.9,.2,1)}.odo i{display:block;height:1em;font-style:normal}
+.yr p{margin:14px 0 0;color:var(--mute);min-height:1.6em}
+.tl{position:relative;list-style:none;margin:0;padding:6vh 0 10vh 34px}
+.tl::before,.tl::after{content:"";position:absolute;left:6px;top:0;width:2px;height:100%;background:var(--line)}
+.tl::after{background:var(--acc);height:calc(var(--p,0)*100%)}
+.tl li{position:relative;padding:0 0 clamp(44px,9vh,84px);opacity:.62;transition:opacity .4s}.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;z-index:1;left:-34px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--line);transition:.4s}
+.tl li.on{opacity:1}.tl li.on::before,.tl li.past::before{border-color:var(--acc);background:var(--acc)}.tl li.on::before{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 25%,transparent)}
+.tl small{font-size:14px;color:var(--mute);font-weight:500}.tl h3{margin:2px 0 4px;font-size:22px;line-height:1.2;letter-spacing:-.015em}.tl p{margin:0;color:var(--mute);max-width:52ch}
+@media(max-width:760px){.jr{grid-template-columns:1fr;gap:0}.yr{top:0;z-index:3;background:var(--bg);padding:14px 0 12px;display:grid;grid-template-columns:1fr auto;align-items:center}.yr h2{margin:0;font-size:28px}.odo{font-size:60px}.yr p{display:none}.tl{padding-top:32px}}
+</style>
+<section class="band" id="journey"><div class="wrap jr">
+  <div class="yr"><h2>How I got here</h2><div class="odo" id="odo" aria-hidden="true"></div><p id="yrT"></p></div>
+  <ol class="tl" id="tl"></ol>
 </div></section>
 
 <section class="band" id="about"><div class="wrap about">
   <div>
     <h2>A bit about Me</h2>
     <p>I'm a fourth-year Computer Science (Data Science) student at Dayananda Sagar Academy of Technology and Management. I like work that sits between models and the software around them: training something that's well calibrated, then shipping it behind an API that's secure, tested and containerised.</p>
-    <p>Lately that's meant agentic LLM workflows, and studying how they fail. Outside of code, I led a 30-member department team to wins across inter-department cultural events.</p>
+    <p>Lately that's meant agentic LLM workflows, and studying how they fail. Outside of code, I led my department's 30-member team to multiple wins in college cultural events.</p>
     <div class="skills" id="skills"></div>
   </div>
   <div class="facts">
@@ -240,7 +357,17 @@ footer{padding:28px max(5vw,16px) 110px;text-align:center;font-size:14px;color:v
   <div class="links"><a href="mailto:akashjacob2005@gmail.com">akashjacob2005@gmail.com</a><a href="https://www.linkedin.com/in/akash-jacob-148644322/">LinkedIn ↗</a><a href="https://github.com/akashjacob2005-rgb">GitHub ↗</a><a href="Akash_J_Resume.pdf" id="resumeBtn" target="_blank" rel="noopener" style="background:var(--acc);border-color:var(--acc);color:#0f1a05;font-weight:600">Resume ↗</a><a href="#home">Back to top ↑</a></div>
   <p class="note" id="resumeMsg" aria-live="polite" style="flex-basis:100%;margin:0;color:inherit;opacity:.75"></p>
 </div></section>
-<footer>© 2026 Akash J</footer>
+<style>
+.crowd{position:relative;height:clamp(330px,36vw,470px);margin-top:clamp(20px,4vw,50px);overflow:hidden;background:#eef2e6;color:#141614}
+.crowd .ghost{position:absolute;inset:0 0 auto;text-align:center;font-weight:700;font-size:clamp(92px,25vw,380px);line-height:.92;letter-spacing:-.05em;color:#d9e2ca;user-select:none}
+.pp{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pp img{display:block;width:100%;height:auto;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.say{position:absolute;left:0;top:0;z-index:9;background:#141614;color:#fff;font-size:15px;font-weight:600;padding:8px 14px;border-radius:15px 15px 15px 3px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.say.on{opacity:1}
+footer{border-top:1px solid var(--line)}
+</style>
+<div class="crowd" id="crowd" aria-hidden="true"><div class="ghost">AKASH</div><div id="bots"></div><div class="say" id="say"></div></div>
+<footer>© 2026 Akash J<br><span style="font-size:13px">Crowd drawn with <a href="https://www.openpeeps.com/">Open Peeps</a> by Pablo Stanley</span></footer>
 
 <nav class="nav" id="nav"><a href="#home" class="on">Home</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#activities">Activities</a><a href="#photos">Photos</a><a href="#contact">Contact</a></nav>
 
@@ -266,12 +393,21 @@ setInterval(()=>{if(reduce){si=(si+1)%stat.length;av.textContent=stat[si];return
 
 /* ---------- projects ---------- */
 const projects=[
-  {k:"Project",t:"NeuroGuard",d:"Cognitive decline screening platform with six short tests, five MoCA-based and scored against provisional age- and education-adjusted norms. Two calibrated logistic regression models score the picture description. The text model uses 27 linguistic features and TF-IDF (0.905 ROC-AUC on 498 typed transcripts). The audio model adds 9 speech-timing features from Whisper, validated by participant with examiner speech removed. A team-built ResNet-18 MRI pathway (0.844 mean AUC on OASIS-3, subject-level CV) is exported to ONNX. Accounts are secured with Argon2id hashing and JWT httpOnly cookies with refresh-token rotation.",m:"0.816",ml:"ROC-AUC, audio model, on 519 DementiaBank recordings",tags:["React","FastAPI","PostgreSQL","Whisper","scikit-learn","PyTorch","Docker"],u:"https://github.com/akashjacob2005-rgb/Neuroguard",c:"#dfeccb",s:'<path d="M8 48h16l7-20 10 40 9-30 7 18 6-8h29" fill="none" stroke="#1b1e1c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="48" r="6" fill="#6aa51c"/>'},
-  {k:"Project · Ideathon winner",t:"Legal Lense",d:"Agentic legal document analyzer. Summary, terminology and plain-language agents run in parallel on Gemini, and a composer agent merges their Pydantic-validated outputs. Multi-engine OCR handles scanned pages and LegalBERT tags each clause. A grounding check discards any AI-quoted clause not found in the source, and every report gets a computed risk score. Accounts use scrypt hashing, hashed HttpOnly session tokens, rate limiting and per-user report isolation, served through FastAPI and React with Docker and CI.",m:"4 agents",ml:"CrewAI workflow on Gemini, with a grounding check",tags:["Python","CrewAI","Gemini","LegalBERT","FastAPI","React","SQLite","Docker"],u:"https://github.com/akashjacob2005-rgb/Legal-Lense",c:"#1b1e1c",s:'<rect x="34" y="8" width="32" height="42" rx="4" fill="#eef0ec"/><path d="M41 19h18M41 27h18M41 35h12" stroke="#1b1e1c" stroke-width="3" stroke-linecap="round"/><path d="M50 50v10M20 70l30-10 30 10M50 60v14" stroke="#9bd64a" stroke-width="3" fill="none"/><circle cx="18" cy="74" r="7" fill="#9bd64a"/><circle cx="50" cy="78" r="7" fill="#9bd64a"/><circle cx="82" cy="74" r="7" fill="#9bd64a"/>'},
-  {k:"Research · Best Paper Award, SSMRV 2026",t:"The Architecture of Failure",d:"Co-authored study of failure patterns in multi-agent LLM pipelines from 1 to 7 agents. Identified four failure modes: hallucination propagation, agent drift, topic drift and coordination instability. Published in SJSS Journal.",m:"96s → 604s",ml:"runtime from 1 to 7 agents",tags:["LLMs","Multi-agent","Evaluation"],u:"https://zenodo.org/records/24071002",c:"#e7e9e4",s:'<path d="M14 45h72" stroke="#1b1e1c" stroke-width="3" stroke-dasharray="4 5"/><circle cx="14" cy="45" r="8" fill="#1b1e1c"/><circle cx="38" cy="45" r="8" fill="#1b1e1c"/><circle cx="62" cy="45" r="8" fill="#1b1e1c"/><circle cx="86" cy="45" r="8" fill="#6aa51c"/><path d="M80 39l12 12M92 39 80 51" stroke="#e7e9e4" stroke-width="3"/>'}
+  {k:"Project",f:"#a9cf6c",fi:"#14200a",sh:"Six short browser tests that screen for cognitive decline, with calibrated text and audio models.",cta:"Open on GitHub ↗",t:"NeuroGuard",d:"Cognitive decline screening platform with six short tests, five MoCA-based and scored against provisional age- and education-adjusted norms. Two calibrated logistic regression models score the picture description. The text model uses 27 linguistic features and TF-IDF (0.905 ROC-AUC on 498 typed transcripts). The audio model adds 9 speech-timing features from Whisper, validated by participant with examiner speech removed. A team-built ResNet-18 MRI pathway (0.844 mean AUC on OASIS-3, subject-level CV) is exported to ONNX. Accounts are secured with Argon2id hashing and JWT httpOnly cookies with refresh-token rotation.",m:"0.816",ml:"ROC-AUC, audio model, on 519 DementiaBank recordings",tags:["React","FastAPI","PostgreSQL","Whisper","scikit-learn","PyTorch","Docker"],u:"https://github.com/akashjacob2005-rgb/Neuroguard",c:"#dfeccb",s:'<path d="M8 48h16l7-20 10 40 9-30 7 18 6-8h29" fill="none" stroke="#1b1e1c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="48" r="6" fill="#6aa51c"/>'},
+  {k:"Project · Ideathon winner",f:"#39423b",fi:"#eef0ec",sh:"Four AI agents that explain a legal document in plain language and flag its risky clauses.",cta:"Open on GitHub ↗",t:"Legal Lense",d:"Agentic legal document analyzer. Summary, terminology and plain-language agents run in parallel on Gemini, and a composer agent merges their Pydantic-validated outputs. Multi-engine OCR handles scanned pages and LegalBERT tags each clause. A grounding check discards any AI-quoted clause not found in the source, and every report gets a computed risk score. Accounts use scrypt hashing, hashed HttpOnly session tokens, rate limiting and per-user report isolation, served through FastAPI and React with Docker and CI.",m:"4 agents",ml:"CrewAI workflow on Gemini, with a grounding check",tags:["Python","CrewAI","Gemini","LegalBERT","FastAPI","React","SQLite","Docker"],u:"https://github.com/akashjacob2005-rgb/Legal-Lense",c:"#1b1e1c",s:'<rect x="34" y="8" width="32" height="42" rx="4" fill="#eef0ec"/><path d="M41 19h18M41 27h18M41 35h12" stroke="#1b1e1c" stroke-width="3" stroke-linecap="round"/><path d="M50 50v10M20 70l30-10 30 10M50 60v14" stroke="#9bd64a" stroke-width="3" fill="none"/><circle cx="18" cy="74" r="7" fill="#9bd64a"/><circle cx="50" cy="78" r="7" fill="#9bd64a"/><circle cx="82" cy="74" r="7" fill="#9bd64a"/>'},
+  {k:"Research · Best Paper Award, SSMRV 2026",f:"#d9d2bd",fi:"#1f1c12",sh:"What breaks when an LLM pipeline grows from 1 to 7 agents.",cta:"Read the paper ↗",t:"The Architecture of Failure",d:"Co-authored study of failure patterns in multi-agent LLM pipelines from 1 to 7 agents. Identified four failure modes: hallucination propagation, agent drift, topic drift and coordination instability. Published in SJSS Journal.",m:"96s → 604s",ml:"runtime from 1 to 7 agents",tags:["LLMs","Multi-agent","Evaluation"],u:"https://zenodo.org/records/24071002",c:"#e7e9e4",s:'<path d="M14 45h72" stroke="#1b1e1c" stroke-width="3" stroke-dasharray="4 5"/><circle cx="14" cy="45" r="8" fill="#1b1e1c"/><circle cx="38" cy="45" r="8" fill="#1b1e1c"/><circle cx="62" cy="45" r="8" fill="#1b1e1c"/><circle cx="86" cy="45" r="8" fill="#6aa51c"/><path d="M80 39l12 12M92 39 80 51" stroke="#e7e9e4" stroke-width="3"/>'}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('projects').innerHTML=projects.map(p=>`<${p.u?'a':'div'} class="proj"${p.u?` href="${esc(p.u)}"`:''}><div class="art" style="background:${p.c}"><svg viewBox="0 0 100 90">${p.s}</svg></div><div class="t"><small>${esc(p.k)}</small><h3>${esc(p.t)}${p.u?' ↗':''}</h3><div class="met"><b>${esc(p.m)}</b><span>${esc(p.ml)}</span></div><p>${esc(p.d)}</p><div class="tags">${p.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div></${p.u?'a':'div'}>`).join('');
+const pj=document.getElementById('projects'),sheet=document.getElementById('sheet');
+pj.innerHTML=projects.map((p,i)=>`<button class="fold" type="button" data-i="${i}" aria-haspopup="dialog" style="--f:${p.f};--fi:${p.fi};--pc:${p.c}"><span class="fbox"><span class="fbk"></span><span class="pg p1"><svg viewBox="0 0 100 90">${p.s}</svg></span><span class="pg p2"><b>${esc(p.m)}</b><i>${esc(p.ml)}</i></span><span class="ffr"><small>${esc(p.k)}</small><strong>${esc(p.t)}</strong><em aria-hidden="true">+</em></span></span><span class="fline">${esc(p.sh)}<u>Open folder</u></span></button>`).join('');
+/* sentences become bullets; decimals such as 0.905 do not split */
+const bullets=d=>d.split(/(?<=\.)\s+(?=[A-Z])/).map(x=>`<li>${esc(x)}</li>`).join('');
+pj.addEventListener('click',e=>{const b=e.target.closest('.fold');if(!b)return;const p=projects[b.dataset.i];
+  sheet.innerHTML=`<div class="art" style="background:${p.c}"><svg viewBox="0 0 100 90">${p.s}</svg></div><div class="in"><small>${esc(p.k)}</small><h3 id="shT">${esc(p.t)}</h3><div class="met"><b>${esc(p.m)}</b><span>${esc(p.ml)}</span></div><ul>${bullets(p.d)}</ul><div class="tags">${p.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="cta"><a class="btn p" href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.cta)}</a><button class="btn" type="button" data-x>Close folder</button></div></div>`;
+  sheet.showModal();sheet.scrollTop=0});
+sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-x]'))sheet.close()});
+/* touch screens have no hover: a folder peeks open as it reaches the middle of the screen */
+if(matchMedia('(hover:none)').matches&&!reduce){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('peek',e.isIntersecting)),{rootMargin:'-35% 0px -35% 0px'});pj.querySelectorAll('.fold').forEach(b=>io.observe(b))}
 
 const skills=[["Languages","Python","SQL","C++"],["Machine learning","PyTorch","TensorFlow","scikit-learn","NLP","Hugging Face"],["Backend","FastAPI","REST APIs","Auth & security","PostgreSQL","MySQL"],["MLOps & cloud","Docker","Kubernetes","CI/CD","MLflow","AWS"]];
 document.getElementById('skills').innerHTML=skills.map(([h,...x])=>`<section><h3>${esc(h)}</h3><div>${x.map(v=>`<span>${esc(v)}</span>`).join('')}</div></section>`).join('');
@@ -285,6 +421,31 @@ const acts=[
   {t:"IEEE Student Member",d:"Member of the IEEE student community.",n:"Community",i:'<circle cx="18" cy="18" r="12"/><path d="M6 18h24M18 6c4 4 4 20 0 24M18 6c-4 4-4 20 0 24"/>'}
 ];
 document.getElementById('acts').innerHTML=acts.map(a=>`<article class="act"><svg viewBox="0 0 36 36" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a.i}</svg><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p><small>${esc(a.n)}</small></article>`).join('');
+
+/* ---------- journey ---------- */
+const jr=[
+  [2021,"Mar 2021 – Mar 2023","Pre-University, Science","Christ Junior College, finishing with 93.8%.","Where it starts"],
+  [2023,"Aug 2023","Started B.E. in Data Science","Computer Science Engineering (Data Science) at DSATM, Bengaluru.","First year of engineering"],
+  [2025,"Aug – Sep 2025","Development Intern, Healthcare","Boston Technology Corporation: OCR pipelines and transformer models for U.S. medical forms.","First internship"],
+  [2025,"2025 – 26","Antaragni champions","Led the 30-member CSE-DS team that took the overall title.","Outside of code"],
+  [2026,"Feb 2026","Best Paper Award","“The Architecture of Failure”, SSMRV International Conference.","First publication"],
+  [2026,"Aug 2026","NeuroGuard","The first commit of my cognitive decline screening platform.","Building in healthcare"],
+  [2026,"Oct 2026","AWS Certified Cloud Practitioner","Cleared the CLF-C02 exam.","Into the cloud"],
+  [2026,"Dec 2026","Legal Lense on GitHub","The four-agent legal document analyzer goes public.","Agents at work"],
+  [2027,"May 2027","Graduating","And looking for the team I join next.","What comes next"]
+];
+const tl=document.getElementById('tl'),odo=document.getElementById('odo'),yrT=document.getElementById('yrT');
+tl.innerHTML=jr.map(j=>`<li><small>${esc(j[1])}</small><h3>${esc(j[2])}</h3><p>${esc(j[3])}</p></li>`).join('');
+odo.innerHTML='<span>'.concat(...'0123456789'.split('').map(n=>`<i>${n}</i>`),'</span>').repeat(4);
+const lis=[...tl.children],cols=[...odo.children];let jn=-1;
+function journey(){
+  const y=innerHeight*.5,b=tl.getBoundingClientRect();if(jn>=0&&(b.bottom<-200||b.top>innerHeight+200))return;
+  tl.style.setProperty('--p',Math.max(0,Math.min(1,(y-b.top)/b.height)));
+  let k=0;lis.forEach((l,i)=>{if(l.getBoundingClientRect().top<=y)k=i});
+  if(k===jn)return;jn=k;lis.forEach((l,i)=>{l.classList.toggle('on',i===k);l.classList.toggle('past',i<k)});
+  String(jr[k][0]).split('').forEach((d,i)=>cols[i].style.transform=`translateY(-${d*10}%)`);yrT.textContent=jr[k][4];
+}
+addEventListener('scroll',()=>requestAnimationFrame(journey),{passive:true});addEventListener('resize',journey);journey();
 
 /* ---------- shared photo gallery ---------- */
 const gal=document.getElementById('gal'),addPh=document.getElementById('addPh'),phFiles=document.getElementById('phFiles'),phStatus=document.getElementById('phStatus');
@@ -477,6 +638,103 @@ const up=ev=>{
 badge.addEventListener('pointerup',up);badge.addEventListener('pointercancel',up);
 badge.tabIndex=0;
 badge.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();flipped=!flipped;tv+=14}});
+
+/* ---------- the office door: tap the badge, light goes green, the door opens and you walk in ---------- */
+{
+  const sc=document.getElementById('scene'),door=document.getElementById('door'),cue=document.getElementById('cue'),off=document.getElementById('office'),CUE=cue.textContent;
+  let busy=false;
+  const wait=ms=>new Promise(f=>setTimeout(f,reduce?0:ms));
+  door.addEventListener('click',async()=>{
+    if(busy)return;busy=true;
+    sc.classList.add('tap');cue.textContent='Checking badge…';await wait(480);
+    sc.classList.add('ok');cue.textContent='Welcome in!';await wait(320);
+    sc.classList.add('open');sc.classList.remove('tap');await wait(800);
+    sc.classList.add('in');await wait(560);
+    off.showModal();off.scrollTop=0;
+  });
+  off.addEventListener('click',e=>{if(e.target===off||e.target.closest('[data-x]'))off.close()});
+  /* leaving: step back out, then the door shuts behind you */
+  off.addEventListener('close',async()=>{sc.classList.remove('in');await wait(650);sc.classList.remove('open','ok');cue.textContent=CUE;await wait(700);busy=false;});
+}
+
+/* ---------- pull cord: a small spring ---------- */
+const cord=document.getElementById('cord'),cP=document.getElementById('cordP'),cK=document.getElementById('cordK'),root=document.documentElement;
+const REST=104;let kx=0,ky=0,kvx=2.2,kvy=0,pull=null,cordOn=false;
+/* reads what is really on screen, and keeps its own attribute, so nothing around the page can undo it */
+const isDark=()=>{const c=getComputedStyle(root).colorScheme;return c==='dark'||(c!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+function toggleTheme(){
+  const to=isDark()?'light':'dark',go=()=>{root.dataset.mode=to;try{localStorage.setItem('theme',to)}catch(e){}};
+  if(reduce||!document.startViewTransition)return go();
+  const b=cord.getBoundingClientRect(),x=b.left+22,y=Math.max(0,b.top+REST),R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  let vt;try{vt=document.startViewTransition(go)}catch(e){return go()}
+  setTimeout(()=>{if(root.dataset.mode!==to)go()},250);vt.finished?.catch(()=>{});vt.updateCallbackDone?.catch(()=>{});
+  vt.ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+}
+function cordDraw(){const x=22+kx,y=REST+ky;cP.setAttribute('d',`M22 -4 Q${22+kx*.15-kvx*1.5} ${y*.55} ${x} ${y}`);cK.setAttribute('transform',`translate(${x} ${y}) rotate(${-kx*.5})`)}
+function cordTick(){
+  if(pull){kx+=(pull.x-kx)*.4;ky+=(pull.y-ky)*.4;kvx=kvy=0}
+  else{kvx=(kvx-kx*.035)*.965;kvy=(kvy-ky*.16)*.84;kx+=kvx;ky+=kvy}
+  cordDraw();
+  if(pull||Math.abs(kx)+Math.abs(kvx)+Math.abs(ky)+Math.abs(kvy)>.05)requestAnimationFrame(cordTick);else cordOn=false;
+}
+const wake=()=>{if(!cordOn){cordOn=true;requestAnimationFrame(cordTick)}};
+let cs={x:0,y:0};
+cord.addEventListener('pointerdown',e=>{cs={x:e.clientX,y:e.clientY};pull={x:kx,y:ky};cord.setPointerCapture(e.pointerId);wake()});
+cord.addEventListener('pointermove',e=>{if(!pull)return;pull={x:Math.max(-60,Math.min(20,e.clientX-cs.x)),y:Math.max(-10,Math.min(90,(e.clientY-cs.y)*.8))}});
+/* letting go always switches the light, whether it was a tap or a long pull */
+const letGo=e=>{if(!pull)return;const tap=pull.y<12;pull=null;if(e.type!=='pointerup')return;if(tap&&!reduce){kvy=9;kvx=1.5;wake()}toggleTheme()};
+cord.addEventListener('pointerup',letGo);cord.addEventListener('pointercancel',letGo);
+cord.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!reduce){kvy=9;kvx=1.5;wake()}toggleTheme()}});
+if(reduce){kvx=0;cordDraw()}else wake();
+
+/* ---------- the crowd in the footer ----------
+   two streams of people walk past at different speeds; Akash stands still between them.
+   art: Open Peeps by Pablo Stanley (CC0), in crowd/*.svg. sizes are the drawings' own units */
+const crowd=document.getElementById('crowd'),bs=document.getElementById('bots'),say_=document.getElementById('say');
+const BACK=[[1051,2879],[1051,2858],[1062,2938],[910,3011],[846,2855],[1051,2918],[1087,2897],[1051,2903],[1051,2889],[1091,2962],[1062,2899],[1051,2941]];
+const FRONT=[[800,1111],[763,1223],[777,1130],[829,1210],[1018,1282],[1187,1117],[837,1175],[813,1187],[788,1138],[762,1133],[786,1151],[888,1128]];
+const LINES=["Hire Akash!","Hi there!","He builds AI, you know.","Have you seen NeuroGuard?","Best Paper, 2026!","I came for the badge.","Ship it.","Did you pull the cord?"];
+let ppl=[],eye=null,li=0,sayT,talk=null,cw=0,ch=0;
+const rnd=i=>((Math.sin(i*127.1+3)*43758.5453)%1+1)%1;
+function addP(src,w,h,o){
+  const d=document.createElement('div');d.className='pp';d.style.width=w+'px';d.style.height=h+'px';
+  const im=document.createElement('img');im.src='crowd/'+src+'.svg';im.alt='';im.draggable=false;d.appendChild(im);bs.appendChild(d);
+  const b={d,im,w,h,...o};d.addEventListener('click',()=>greet(b));ppl.push(b);
+}
+function buildCrowd(){
+  const w=crowd.clientWidth,h=crowd.clientHeight;if(!w||(w===cw&&h===ch))return;cw=w;ch=h;ppl=[];bs.textContent='';
+  const sm=w<700,k=h/470;let n=0;
+  /* uneven gaps and paces, so the crowd bunches up and opens again */
+  const row=(set,pre,u,gap,v,drop)=>{const c=Math.min(24,Math.max(sm?6:0,Math.ceil((w+gap*2)/gap))),span=c*gap;for(let i=0;i<c;i++){const a=(i*5+(pre==='f'?1:0))%set.length,s=u*(.94+rnd(n+90)*.12);
+    addP(pre+a,set[a][0]*s,set[a][1]*s,{x:i*gap-gap*1.4+(rnd(n)-.5)*gap*.6,y:h-set[a][1]*s+drop+rnd(n+50)*12*k,v:v*(.86+rnd(n+20)*.3),span,m:gap*1.6,ph:rnd(n+70)*6.3,pace:4.6+rnd(n+30)*1.6});n++}};
+  row(BACK,'b',.106*k,(sm?96:118)*k,(sm?26:46),-10*k);
+  const u=.132*k;addP('me',1091*u,2907*u,{x:w/2-1091*u/2,y:h-2907*u-4*k,v:0,me:true,ph:0,pace:0});
+  row(FRONT,'f',.196*k,(sm?170:206)*k,(sm?44:78),26*k);
+}
+let seen=false,looping=false,lt=0;
+function look(t){
+  if(!seen){looping=false;return}
+  const dt=Math.min(.05,(t-lt)/1000);lt=t;const live=eye&&t-eye.t<2500;
+  for(const b of ppl){
+    let by=0,rot=0;
+    if(!reduce&&b.v){b.x+=b.v*dt;if(b.x>b.span-b.m)b.x-=b.span;const s=Math.sin(t/1000*b.pace+b.ph);by=-Math.abs(s)*7;rot=s*1.5}
+    else if(!reduce)rot=Math.sin(t/1400)*.6;
+    b.d.style.transform=`translate3d(${b.x.toFixed(1)}px,${(b.y+by).toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg)`;
+    if(!b.up){let up='';if(live){const dx=eye.x-(b.x+b.w/2),dy=eye.y-(b.y+b.w*.45),d=Math.hypot(dx,dy);if(d<120)up=`translateY(${(-(1-d/120)*24).toFixed(1)}px) rotate(${(dx/120*4).toFixed(1)}deg)`}if(b.u!==up){b.u=up;b.im.style.transform=up}}
+  }
+  if(talk){const hw=say_.offsetWidth/2,x=Math.max(hw+10,Math.min(cw-hw-10,talk.x+talk.w/2)),y=Math.max(8,talk.y-54);say_.style.transform=`translate(${(x-hw).toFixed(1)}px,${y.toFixed(1)}px)`}
+  if(reduce){looping=false;return}
+  requestAnimationFrame(look);
+}
+const startLook=()=>{if(!looping){looping=true;lt=performance.now();requestAnimationFrame(look)}};
+function greet(b){
+  b.up=true;b.im.style.transform='translateY(-34px)';setTimeout(()=>{b.im.style.transform='';b.u='';b.up=false},260);
+  talk=b;say_.textContent=b.me?"Hi, I'm Akash!":LINES[li++%LINES.length];say_.classList.add('on');startLook();clearTimeout(sayT);sayT=setTimeout(()=>say_.classList.remove('on'),2200);
+}
+/* the drawings load only when the footer is getting close */
+new IntersectionObserver((e,io)=>{if(!e[0].isIntersecting)return;io.disconnect();buildCrowd();new ResizeObserver(()=>{buildCrowd();startLook()}).observe(crowd)},{rootMargin:'900px'}).observe(crowd);
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)startLook()}).observe(crowd);
+addEventListener('pointermove',e=>{if(!seen)return;const c=crowd.getBoundingClientRect();eye={x:e.clientX-c.left,y:e.clientY-c.top,t:performance.now()};if(reduce)startLook()},{passive:true});
 
 /* ---------- nav highlight ---------- */
 const links=[...document.querySelectorAll('.nav a')];
